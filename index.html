@@ -78,15 +78,18 @@ import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstati
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 /* Firebase Console मधील तुमचा खरा config येथे भरा. databaseURL सुद्धा आवश्यक आहे. */
+
 const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  databaseURL: "PASTE_DATABASE_URL",
-  projectId: "PASTE_PROJECT_ID",
-  storageBucket: "PASTE_PROJECT_ID.appspot.com",
-  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyAXX-GJq__ynK3tWLuhJH8Ffh7I9uWtCYM",
+  authDomain: "songeer-blood-donation.firebaseapp.com",
+  databaseURL: "https://songeer-blood-donation-default-rtdb.firebaseio.com",
+  projectId: "songeer-blood-donation",
+  storageBucket: "songeer-blood-donation.firebasestorage.app",
+  messagingSenderId: "188885083439",
+  appId: "1:188885083439:web:9a8d721c5dc14c4dd96dda",
+  measurementId: "G-MR13V6DYCV"
 };
+
 
 const $ = id => document.getElementById(id);
 const donorStatus = $("donorStatus"), adminStatus = $("adminStatus");
