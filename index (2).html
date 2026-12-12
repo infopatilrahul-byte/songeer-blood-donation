@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="mr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b91c1c">
+  <title>रक्तदान शिबिर — सोनगीर पोलिस स्टेशन</title>
+  <style>
+    :root{--red:#b91c1c;--dark:#7f1d1d;--ink:#1f2937;--muted:#64748b;--line:#e5e7eb;--bg:#fff7f7}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--ink)}
+    header{background:linear-gradient(120deg,var(--dark),#dc2626);color:white;padding:26px 16px;text-align:center}
+    header h1{margin:0 0 7px;font-size:clamp(22px,4vw,34px)}header p{margin:0;opacity:.94}
+    main{max-width:980px;margin:24px auto;padding:0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+    button,.tab{border:0;border-radius:10px;padding:11px 16px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+    .tab.secondary,button.secondary{background:#fff;color:var(--red);border:1px solid #fecaca}
+    .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #7f1d1d0b}
+    h2{margin:0 0 16px;color:var(--dark);font-size:22px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+    label{display:block;font-weight:650;font-size:14px;margin-bottom:6px}input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
+    .field{min-width:0}.full{grid-column:1/-1}.hint{font-size:13px;color:var(--muted);line-height:1.5}.hidden{display:none!important}
+    .notice{padding:12px;border-radius:10px;background:#fff1f2;color:#881337;margin:12px 0}.success{background:#ecfdf5;color:#065f46}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#fff1f2;border-radius:12px;padding:14px;text-align:center}.stat strong{display:block;font-size:25px;color:var(--red)}
+    .table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:14px}th{background:#fff1f2;color:var(--dark)}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.danger{background:#991b1b}.small{padding:7px 10px;font-size:12px}
+    footer{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+    @media(max-width:620px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.card{padding:15px}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🩸 रक्तदान शिबिर</h1>
+  <p>सोनगीर पोलिस स्टेशन</p>
+  <p style="margin-top:8px;font-size:14px">रक्तदान — जीवनदान</p>
+</header>
+<main>
+  <div class="tabs">
+    <button id="showRegister">रक्तदाता नोंदणी</button>
+    <button id="showAdmin" class="tab secondary">Admin Login</button>
+  </div>
+
+  <section id="registerSection" class="card">
+    <h2>रक्तदाता नोंदणी फॉर्म</h2>
+    <p class="hint">तुमची माहिती सुरक्षितपणे नोंदवली जाईल. संपूर्ण रक्तदाता यादी फक्त अधिकृत Admin पाहू शकतो.</p>
+    <form id="donorForm" class="grid">
+      <div class="field"><label for="fullName">पूर्ण नाव *</label><input id="fullName" maxlength="80" required autocomplete="name"></div>
+      <div class="field"><label for="phone">मोबाईल नंबर *</label><input id="phone" type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required placeholder="10 अंकी मोबाईल नंबर"></div>
+      <div class="field"><label for="bloodGroup">रक्तगट *</label><select id="bloodGroup" required><option value="">निवडा</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+      <div class="field"><label for="age">वय *</label><input id="age" type="number" min="18" max="65" required></div>
+      <div class="field"><label for="village">गाव / परिसर *</label><input id="village" maxlength="80" required></div>
+      <div class="field"><label for="lastDonation">शेवटचे रक्तदान (ऐच्छिक)</label><input id="lastDonation" type="date"></div>
+      <div class="full"><label style="font-weight:500"><input id="consent" type="checkbox" required style="width:auto;margin-right:8px">मी दिलेली माहिती रक्तदान शिबिराच्या समन्वयासाठी वापरण्यास संमती देतो/देते.</label></div>
+      <div class="full"><button type="submit" id="submitDonor">नोंदणी सबमिट करा</button></div>
+    </form>
+    <div id="registerMessage" aria-live="polite"></div>
+  </section>
+
+  <section id="adminSection" class="card hidden">
+    <h2>Admin Login (Mobile OTP)</h2>
+    <p class="hint">फक्त अधिकृत Admin मोबाईल नंबरने OTP द्वारे लॉगिन करू शकतो. प्रथम OTP पाठवताना reCAPTCHA पडताळणी होईल.</p>
+    <div id="phoneLogin">
+      <label for="adminPhone">Admin मोबाईल नंबर (+91 सहित)</label>
+      <input id="adminPhone" type="tel" placeholder="+919876543210" autocomplete="tel">
+      <div id="recaptcha-container" style="margin:12px 0"></div>
+      <button id="sendOtp" type="button">OTP पाठवा</button>
+      <div id="otpArea" class="hidden" style="margin-top:14px">
+        <label for="otpCode">SMS मधील OTP</label><input id="otpCode" inputmode="numeric" maxlength="6" placeholder="6 अंकी OTP">
+        <button id="verifyOtp" type="button" style="margin-top:10px">OTP पडताळा व Login</button>
+      </div>
+    </div>
+    <div id="adminMessage" aria-live="polite"></div>
+    <div id="dashboard" class="hidden">
+      <div class="actions" style="justify-content:space-between;margin:16px 0"><strong>Admin Dashboard</strong><button id="logout" class="secondary" type="button">Logout</button></div>
+      <div class="stats">
+        <div class="stat"><strong id="totalCount">0</strong>एकूण नोंदणी</div>
+        <div class="stat"><strong id="groupCount">0</strong>रक्तगट</div>
+        <div class="stat"><strong id="todayCount">0</strong>आजच्या नोंदणी</div>
+      </div>
+      <div class="actions" style="margin:16px 0">
+        <input id="searchDonors" placeholder="नाव / मोबाईल / गाव शोधा" style="flex:1;min-width:180px">
+        <select id="filterGroup" style="max-width:150px"><option value="">सर्व रक्तगट</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+        <button id="exportCsv" type="button" class="secondary">CSV Export</button>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>नाव</th><th>मोबाईल</th><th>रक्तगट</th><th>वय</th><th>गाव</th><th>नोंदणी तारीख</th><th>कृती</th></tr></thead><tbody id="donorRows"><tr><td colspan="7">डेटा लोड होत आहे...</td></tr></tbody></table></div>
+    </div>
+  </section>
+</main>
+<footer>रक्तदान शिबिर — सोनगीर पोलिस स्टेशन</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  import { getDatabase, ref, push, set, onValue, remove, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+  import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  // Firebase Console > Project settings > Your apps मधील config येथे भरा.
+  const firebaseConfig = {
+    apiKey: "PASTE_API_KEY",
+    authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://PASTE_PROJECT_ID-default-rtdb.firebaseio.com",
+    projectId: "PASTE_PROJECT_ID",
+    storageBucket: "PASTE_PROJECT_ID.appspot.com",
+    messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+    appId: "PASTE_APP_ID"
+  };
+
+  const configured = Object.values(firebaseConfig).every(v => v && !String(v).includes("PASTE_"));
+  const $ = id => document.getElementById(id);
+  const showMessage = (id, message, good=false) => { $(id).innerHTML = `<div class="notice ${good?'success':''}">${escapeHtml(message)}</div>`; };
+  const escapeHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let app, db, auth, confirmation, recaptcha, donorCache = [], stopDonorListener = null;
+
+  if (configured) {
+    app = initializeApp(firebaseConfig); db = getDatabase(app); auth = getAuth(app);
+  } else {
+    showMessage("registerMessage","Firebase config अजून भरलेले नाही. README मधील सेटअप पूर्ण केल्यानंतर नोंदणी सुरू होईल.");
+    $("submitDonor").disabled = true;
+    $("sendOtp").disabled = true;
+  }
+
+  $("showRegister").onclick = () => { $("registerSection").classList.remove("hidden"); $("adminSection").classList.add("hidden"); };
+  $("showAdmin").onclick = () => { $("adminSection").classList.remove("hidden"); $("registerSection").classList.add("hidden"); };
+  $("donorForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!configured) return;
+    const phone = $("phone").value.trim();
+    if (!/^[6-9]\d{9}$/.test(phone)) return showMessage("registerMessage","योग्य 10 अंकी भारतीय मोबाईल नंबर टाका.");
+    const record = {
+      fullName: $("fullName").value.trim(), phone, bloodGroup: $("bloodGroup").value,
+      age: Number($("age").value), village: $("village").value.trim(),
+      lastDonation: $("lastDonation").value || "", createdAt: serverTimestamp()
+    };
+    if (!record.fullName || !record.village || record.age < 18 || record.age > 65 || !$("consent").checked) return showMessage("registerMessage","कृपया सर्व आवश्यक माहिती आणि संमती तपासा.");
+    $("submitDonor").disabled = true;
+    try {
+      const newRef = push(ref(db,"donors"));
+      await set(newRef, record);
+      $("donorForm").reset();
+      showMessage("registerMessage","नोंदणी यशस्वी झाली. धन्यवाद!",true);
+    } catch(err) {
+      console.error(err); showMessage("registerMessage","नोंदणी झाली नाही. Firebase Database Rules आणि config तपासा.");
+    } finally { $("submitDonor").disabled = false; }
+  });
+
+  $("sendOtp").onclick = async () => {
+    if (!configured) return;
+    const phone = $("adminPhone").value.trim();
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) return showMessage("adminMessage","मोबाईल नंबर country code सहित टाका. उदा. +919876543210");
+    try {
+      if (!recaptcha) recaptcha = new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+      confirmation = await signInWithPhoneNumber(auth,phone,recaptcha);
+      $("otpArea").classList.remove("hidden"); showMessage("adminMessage","OTP पाठवला आहे.",true);
+    } catch(err) {
+      console.error(err); showMessage("adminMessage","OTP पाठवता आला नाही. Phone provider, authorized domain आणि reCAPTCHA तपासा.");
+      if (recaptcha) { try { await recaptcha.clear(); } catch{} recaptcha = null; $("recaptcha-container").innerHTML=""; }
+    }
+  };
+  $("verifyOtp").onclick = async () => {
+    try { if (!confirmation) throw new Error("OTP आधी पाठवा."); await confirmation.confirm($("otpCode").value.trim()); }
+    catch(err) { console.error(err); showMessage("adminMessage","OTP चुकीचा किंवा कालबाह्य आहे."); }
+  };
+
+  if (configured) onAuthStateChanged(auth, async user => {
+    if (!configured) return;
+    if (stopDonorListener) { stopDonorListener(); stopDonorListener=null; }
+    $("dashboard").classList.add("hidden");
+    if (!user) return;
+    try {
+      // Admin allowlist: /admins/{uid} = true. Database rules देखील याच UID ची तपासणी करतात.
+      const { get } = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js");
+      const adminSnap = await get(ref(db,`admins/${user.uid}`));
+      if (adminSnap.val() !== true) {
+        await signOut(auth); showMessage("adminMessage","हा मोबाईल नंबर Admin म्हणून अधिकृत नाही. Project owner शी संपर्क करा."); return;
+      }
+      $("phoneLogin").classList.add("hidden"); $("dashboard").classList.remove("hidden");
+      stopDonorListener = onValue(ref(db,"donors"), snap => {
+        const raw = snap.val() || {};
+        donorCache = Object.entries(raw).map(([id,v])=>({id,...v})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+        renderDonors();
+      }, err => showMessage("adminMessage","डेटा वाचता आला नाही. Security Rules तपासा."));
+    } catch(err) {
+      console.error(err); await signOut(auth); showMessage("adminMessage","Admin परवानगी तपासता आली नाही.");
+    }
+  });
+
+  function renderDonors(){
+    const q=$("searchDonors").value.trim().toLowerCase(), group=$("filterGroup").value;
+    const filtered=donorCache.filter(d=>(!group||d.bloodGroup===group)&&(!q||[d.fullName,d.phone,d.village].some(v=>String(v||"").toLowerCase().includes(q))));
+    $("totalCount").textContent=donorCache.length;
+    $("groupCount").textContent=new Set(donorCache.map(d=>d.bloodGroup)).size;
+    const today=new Date().toDateString();
+    $("todayCount").textContent=donorCache.filter(d=>d.createdAt&&new Date(d.createdAt).toDateString()===today).length;
+    $("donorRows").innerHTML=filtered.length?filtered.map(d=>`<tr><td>${escapeHtml(d.fullName)}</td><td>${escapeHtml(d.phone)}</td><td><strong>${escapeHtml(d.bloodGroup)}</strong></td><td>${escapeHtml(d.age)}</td><td>${escapeHtml(d.village)}</td><td>${d.createdAt?new Date(d.createdAt).toLocaleDateString("en-IN"):"—"}</td><td><button class="danger small" data-delete="${escapeHtml(d.id)}">Delete</button></td></tr>`).join(""):`<tr><td colspan="7">नोंदी सापडल्या नाहीत.</td></tr>`;
+    $("donorRows").querySelectorAll("[data-delete]").forEach(btn=>btn.onclick=async()=>{
+      if(confirm("ही रक्तदाता नोंद कायमची delete करायची?")) try{await remove(ref(db,`donors/${btn.dataset.delete}`));}catch(e){showMessage("adminMessage","Delete करता आले नाही.");}
+    });
+  }
+  $("searchDonors").oninput=renderDonors; $("filterGroup").onchange=renderDonors;
+  $("logout").onclick=()=>signOut(auth);
+  $("exportCsv").onclick=()=>{
+    const cols=["fullName","phone","bloodGroup","age","village","lastDonation"];
+    const csv=[cols.join(","),...donorCache.map(d=>cols.map(k=>`"${String(d[k]??"").replace(/"/g,'""')}"`).join(","))].join("\r\n");
+    const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));
+    const a=document.createElement("a");a.href=url;a.download="songeer-blood-donors.csv";a.click();URL.revokeObjectURL(url);
+  };
+</script>
+</body>
+</html>
