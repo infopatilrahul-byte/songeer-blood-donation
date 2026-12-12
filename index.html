@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#b91c1c">
+<title>रक्तदान शिबिर — सोनगीर पोलिस स्टेशन</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:#1f2937;background:#f8fafc}
+*{box-sizing:border-box}body{margin:0}header{background:#991b1b;color:#fff;padding:24px 16px;text-align:center}
+header h1{margin:0 0 6px;font-size:clamp(22px,4vw,32px)}header p{margin:0}
+main{max-width:980px;margin:22px auto;padding:0 14px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #00000008}
+h2{margin:0 0 14px;font-size:22px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-weight:600;margin:10px 0 5px}input,select,button{font:inherit;width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px}
+button{background:#b91c1c;color:#fff;border:0;font-weight:700;cursor:pointer;margin-top:12px}button.secondary{background:#334155}button:disabled{opacity:.55;cursor:not-allowed}
+.note{color:#64748b;font-size:13px;line-height:1.5}.hidden{display:none!important}.status{padding:10px;border-radius:8px;background:#f1f5f9;margin-top:10px;white-space:pre-wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#fff1f2;border-radius:12px;padding:14px;text-align:center}.stat b{display:block;color:#991b1b;font-size:26px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e5e7eb}th{background:#f8fafc}
+.tablewrap{overflow:auto}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{width:auto;padding:9px 12px}
+footer{text-align:center;color:#64748b;padding:24px;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>🩸 रक्तदान शिबिर</h1><p>सोनगीर पोलिस स्टेशन</p></header>
+<main>
+<section class="card">
+<h2>रक्तदाता नोंदणी</h2>
+<p class="note">आपली माहिती रक्तदान शिबिराच्या समन्वयासाठी घेतली जाते. नोंदणी केल्याने आपली माहिती सार्वजनिक यादीत दिसणार नाही; ती फक्त अधिकृत Admin पाहू शकतो.</p>
+<form id="donorForm">
+<div class="grid">
+<div><label for="name">पूर्ण नाव *</label><input id="name" required maxlength="80" autocomplete="name"></div>
+<div><label for="mobile">मोबाईल नंबर *</label><input id="mobile" required inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 अंकी नंबर"></div>
+<div><label for="blood">रक्तगट *</label><select id="blood" required><option value="">निवडा</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div><label for="age">वय *</label><input id="age" type="number" min="18" max="65" required></div>
+<div><label for="village">गाव *</label><input id="village" required maxlength="80"></div>
+<div><label for="lastDonation">शेवटचे रक्तदान (ऐच्छिक)</label><input id="lastDonation" type="date"></div>
+</div>
+<label style="font-weight:400"><input id="consent" type="checkbox" required style="width:auto"> माझी माहिती रक्तदान शिबिराच्या आयोजकांकडे देण्यास मी संमती देतो/देते.</label>
+<button id="submitDonor" type="submit">नोंदणी जमा करा</button>
+<div id="donorStatus" class="status" role="status">Firebase Config टाकल्यानंतर नोंदणी सुरू होईल.</div>
+</form>
+</section>
+
+<section class="card">
+<h2>Admin Login</h2>
+<p class="note">Admin साठी OTP पडતाळણી आणि तात्पुरતો Demo PIN. प्रत्यक्ष वापरासाठी Demo PIN ને સર્વર-સાઇડ PIN વ્યવસ્થાથી બદલવો જરૂરી છે.</p>
+<div class="grid">
+<div><label for="adminPhone">Admin मोबाईल नंबर (+91 सह)</label><input id="adminPhone" placeholder="+919876543210" autocomplete="tel"></div>
+<div><label for="otp">SMS OTP</label><input id="otp" inputmode="numeric" maxlength="6" placeholder="6 अंकी OTP"></div>
+</div>
+<div id="recaptcha-container"></div>
+<div class="actions"><button id="sendOtp" type="button">OTP पाठवा</button><button id="verifyOtp" type="button" class="secondary">OTP तपासा</button></div>
+<div id="pinArea" class="hidden">
+<label for="demoPin">Demo Admin PIN</label><input id="demoPin" type="password" inputmode="numeric" maxlength="6" placeholder="Demo PIN">
+<button id="pinLogin" type="button">PIN तपासून Dashboard उघडा</button>
+<p class="note">तात्पुरता Demo PIN: 123456. हा PIN HTML मध्ये असल्यामुळे उत्पादनासाठी सुरक्षित नाही.</p>
+</div>
+<div class="actions"><button id="logout" type="button" class="secondary hidden">Logout</button></div>
+<div id="adminStatus" class="status" role="status">Admin लॉगिनसाठी Firebase Phone Authentication सुरू करा.</div>
+</section>
+
+<section id="dashboard" class="card hidden">
+<h2>Admin Dashboard</h2>
+<div class="stats"><div class="stat"><b id="totalCount">0</b>एकूण रक्तदाता</div><div class="stat"><b id="todayCount">0</b>आजच्या नोंदी</div><div class="stat"><b id="groupCount">0</b>रक्तगट</div></div>
+<div class="grid">
+<div><label for="search">नाव / मोबाईल / गाव शोधा</label><input id="search" placeholder="शोधा..."></div>
+<div><label for="filterBlood">रक्तगट फिल्टर</label><select id="filterBlood"><option value="">सर्व रक्तगट</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+</div>
+<div class="actions"><button id="exportCsv" type="button">CSV डाउनलोड</button></div>
+<div class="tablewrap"><table><thead><tr><th>नाव</th><th>मोबाईल</th><th>रक्तगट</th><th>वय</th><th>गाव</th><th>कृती</th></tr></thead><tbody id="donorRows"><tr><td colspan="6">नोंदी लोड होत आहेत...</td></tr></tbody></table></div>
+</section>
+</main>
+<footer>रक्तदान शिबिर — सोनगीर पोलिस स्टेशन</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getDatabase, ref, push, set, onValue, remove } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+/* Firebase Console मधील तुमचा खरा config येथे भरा. databaseURL सुद्धा आवश्यक आहे. */
+const firebaseConfig = {
+  apiKey: "PASTE_API_KEY",
+  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+  databaseURL: "PASTE_DATABASE_URL",
+  projectId: "PASTE_PROJECT_ID",
+  storageBucket: "PASTE_PROJECT_ID.appspot.com",
+  messagingSenderId: "PASTE_MESSAGING_SENDER_ID",
+  appId: "PASTE_APP_ID"
+};
+
+const $ = id => document.getElementById(id);
+const donorStatus = $("donorStatus"), adminStatus = $("adminStatus");
+const configReady = Object.values(firebaseConfig).every(v => v && !String(v).startsWith("PASTE_"));
+let app, db, auth, confirmation = null, adminVerified = false, donors = {}, stopDonors = null;
+const DEMO_PIN = "123456"; // DEMO ONLY — production मध्ये सुरक्षित server-side verification वापरा.
+
+if (configReady) {
+  app = initializeApp(firebaseConfig); db = getDatabase(app); auth = getAuth(app);
+} else {
+  donorStatus.textContent = "Firebase Config अपूर्ण आहे. index.html मध्ये Firebase Console मधील Config भरा.";
+  adminStatus.textContent = "Firebase Config भरल्याशिवाय OTP Login सुरू होणार नाही.";
+}
+function setStatus(el, msg, error=false){ el.textContent=msg; el.style.background=error?"#fee2e2":"#f1f5f9"; }
+
+$("donorForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!configReady) return setStatus(donorStatus,"आधी Firebase Config भरा.",true);
+  const mobile=$("mobile").value.trim();
+  if(!/^[6-9]\d{9}$/.test(mobile)) return setStatus(donorStatus,"योग्य 10 अंकी मोबाईल नंबर टाका.",true);
+  if(!$("consent").checked) return setStatus(donorStatus,"संमती आवश्यक आहे.",true);
+  const data={name:$("name").value.trim(),mobile,blood:$("blood").value,age:Number($("age").value),village:$("village").value.trim(),lastDonation:$("lastDonation").value||"",createdAt:Date.now()};
+  try { await set(push(ref(db,"donors")),data); $("donorForm").reset(); setStatus(donorStatus,"नोंदणी यशस्वी झाली. धन्यवाद!"); }
+  catch(err){ setStatus(donorStatus,"नोंदणी अयशस्वी: "+err.message,true); }
+});
+
+$("sendOtp").addEventListener("click", async()=>{
+  if(!configReady) return setStatus(adminStatus,"आधी Firebase Config भरा.",true);
+  const phone=$("adminPhone").value.trim();
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)) return setStatus(adminStatus,"मोबाईल नंबर +91XXXXXXXXXX अशा स्वरूपात टाका.",true);
+  try {
+    if(!window.recaptchaVerifier) window.recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+    confirmation=await signInWithPhoneNumber(auth,phone,window.recaptchaVerifier);
+    setStatus(adminStatus,"OTP पाठवला आहे. SMS मधील OTP टाका.");
+  } catch(err){ setStatus(adminStatus,"OTP पाठवता आला नाही: "+err.message,true); if(window.recaptchaVerifier){window.recaptchaVerifier.clear();window.recaptchaVerifier=null;} }
+});
+$("verifyOtp").addEventListener("click", async()=>{
+  if(!confirmation) return setStatus(adminStatus,"आधी OTP पाठवा.",true);
+  try {
+    const result=await confirmation.confirm($("otp").value.trim());
+    const snap=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js").then(m=>m.get(m.ref(db,"admins/"+result.user.uid)));
+    if(!snap.exists() || snap.val()!==true){ await signOut(auth); return setStatus(adminStatus,"हा मोबाईल Admin म्हणून अधिकृत नाही. Database मधील /admins/{UID}=true तपासा.",true); }
+    adminVerified=true; $("pinArea").classList.remove("hidden");
+    setStatus(adminStatus,"OTP आणि Admin UID पडताळले. आता Demo PIN टाका.");
+  } catch(err){ setStatus(adminStatus,"OTP चुकीचा किंवा कालबाह्य: "+err.message,true); }
+});
+$("pinLogin").addEventListener("click",()=>{
+  if(!adminVerified) return setStatus(adminStatus,"आधी OTP पडताळा.",true);
+  if($("demoPin").value!==DEMO_PIN) return setStatus(adminStatus,"PIN चुकीचा आहे.",true);
+  $("dashboard").classList.remove("hidden"); $("logout").classList.remove("hidden"); $("pinArea").classList.add("hidden");
+  setStatus(adminStatus,"Admin Dashboard सुरू झाले.");
+  if(stopDonors) stopDonors();
+  stopDonors=onValue(ref(db,"donors"),snap=>{donors=snap.val()||{};render();},err=>setStatus(adminStatus,"डेटा वाचता आला नाही: "+err.message,true));
+});
+function render(){
+  const list=Object.entries(donors).map(([id,d])=>({id,...d}));
+  const today=new Date().toDateString();
+  $("totalCount").textContent=list.length;
+  $("todayCount").textContent=list.filter(d=>new Date(d.createdAt||0).toDateString()===today).length;
+  $("groupCount").textContent=new Set(list.map(d=>d.blood).filter(Boolean)).size;
+  const q=$("search").value.trim().toLowerCase(), blood=$("filterBlood").value;
+  const filtered=list.filter(d=>(!blood||d.blood===blood)&&[d.name,d.mobile,d.village].some(x=>String(x||"").toLowerCase().includes(q)));
+  $("donorRows").innerHTML="";
+  if(!filtered.length){$("donorRows").innerHTML='<tr><td colspan="6">नोंदी आढळल्या नाहीत.</td></tr>';return;}
+  filtered.forEach(d=>{
+    const tr=document.createElement("tr");
+    [d.name,d.mobile,d.blood,d.age,d.village].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});
+    const td=document.createElement("td"),btn=document.createElement("button");btn.textContent="डिलीट";btn.style.margin="0";btn.style.background="#475569";
+    btn.onclick=async()=>{if(confirm("ही नोंद डिलीट करायची?")){try{await remove(ref(db,"donors/"+d.id));}catch(e){alert(e.message);}}};
+    td.appendChild(btn);tr.appendChild(td);$("donorRows").appendChild(tr);
+  });
+}
+$("search").addEventListener("input",render); $("filterBlood").addEventListener("change",render);
+$("exportCsv").addEventListener("click",()=>{
+  const rows=[["नाव","मोबाईल","रक्तगट","वय","गाव","शेवटचे रक्तदान"],...Object.values(donors).map(d=>[d.name,d.mobile,d.blood,d.age,d.village,d.lastDonation])];
+  const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="blood-donors.csv";a.click();URL.revokeObjectURL(a.href);
+});
+$("logout").addEventListener("click",async()=>{if(stopDonors)stopDonors();stopDonors=null;adminVerified=false;confirmation=null;await signOut(auth);$("dashboard").classList.add("hidden");$("logout").classList.add("hidden");$("pinArea").classList.add("hidden");$("demoPin").value="";setStatus(adminStatus,"Logout झाले.");});
+</script>
+</body>
+</html>
