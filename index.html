@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>रक्तदान शिबिर - सोनगीर पोलिस स्टेशन</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:#222}
+header{background:#9d101c;color:white;text-align:center;padding:25px 15px;position:relative}
+header h1{margin:10px 0}.police-logo{display:block;width:100px;height:100px;object-fit:contain;margin:10px auto;background:white;border-radius:50%;padding:5px}
+.login-top{position:absolute;right:15px;top:15px;padding:9px 13px;background:white;color:#9d101c;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.container{max-width:950px;margin:25px auto;padding:20px}.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 12px #0001;margin-bottom:20px}
+h2{color:#9d101c}label{display:block;margin-top:13px;font-weight:bold}input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+button{padding:11px 16px;border:0;border-radius:6px;cursor:pointer;background:#a51020;color:white;font-size:15px}button:disabled{opacity:.6;cursor:not-allowed}
+.submit{width:100%;margin-top:20px}.secondary{background:#555}.green{background:#138443}.hidden{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:15px 0}
+.stat{background:#fff1f1;padding:18px;text-align:center;border-radius:9px}.stat strong{display:block;font-size:27px;color:#a51020}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:15px;min-width:750px}th,td{border:1px solid #ddd;padding:10px;text-align:left}th{background:#9d101c;color:white}
+.actions{display:flex;gap:6px;flex-wrap:wrap}footer{text-align:center;padding:20px;background:#222;color:white}
+#message,#loginMessage{margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+<button class="login-top" id="showAdmin">Admin Login</button>
+<img class="police-logo" src="maharashtra-police-logo.png" alt="महाराष्ट्र पोलीस लोगो" onerror="this.style.display='none'">
+<h1>🩸 रक्तदान शिबिर</h1>
+<h2 style="color:white">सोनगीर पोलिस स्टेशन – धुळे पोलिस</h2>
+<p>रक्तदान — जीवनदान</p>
+
+</header>
+<main class="container">
+<section class="card" id="registrationSection">
+<h2>🩸 रक्तदाता नोंदणी फॉर्म</h2>
+<form id="donorForm">
+<label>पूर्ण नाव</label><input id="name" required maxlength="80" placeholder="तुमचे पूर्ण नाव">
+<label>मोबाईल नंबर</label><input id="phone" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10 अंकी मोबाईल नंबर">
+<label>रक्तगट</label><select id="bloodGroup" required><option value="">रक्तगट निवडा</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+<label>वय</label><input id="age" type="number" min="18" max="65" required>
+<label>गाव</label><input id="village" required maxlength="80">
+<label>शेवटचे रक्तदान कधी केले?</label><input id="lastDonation" type="text" placeholder="उदा. कधीही नाही / ६ महिने पूर्वी">
+<label style="font-weight:normal"><input type="checkbox" id="consent" required style="width:auto"> मी दिलेली माहिती रक्तदान शिबिराच्या समन्वयासाठी वापरण्यास संमती देतो/देते.</label>
+<div class="notice" style="margin-top:14px;line-height:1.8;background:#fff1f1;padding:16px 18px;border-radius:9px;border:1px solid #f4dada">
+  <p>📅 <strong>दिनांक:</strong> २६/०१/२०२७</p>
+  <p>📍 <strong>स्थळ:</strong> सोनगीर पोलिस स्टेशन, सोनगीर</p>
+  <p>📞 <strong>अधिक माहितीसाठी संपर्क:</strong> 8669576017 | 9545323953</p>
+</div>
+<button class="submit" type="submit" id="submitBtn">नोंदणी सबमिट करा</button><div id="message"></div>
+</form></section>
+<section class="card hidden" id="loginSection"><h2>🔐 Admin Login</h2>
+<form id="loginForm"><label>Username</label><input id="username" required value="admin" autocomplete="username">
+<label>Password</label><input id="password" type="password" required autocomplete="current-password">
+<button class="submit" type="submit">Login</button><button class="secondary submit" type="button" id="cancelLogin">रद्द करा</button><div id="loginMessage"></div></form></section>
+<section class="hidden" id="adminSection"><div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h2>Admin Dashboard</h2><button class="secondary" id="logoutBtn">Logout</button></div>
+<div class="stats">
+<div class="stat">एकूण नोंदणी<strong id="totalCount">0</strong></div><div class="stat">रक्तगट<strong id="groupCount">0</strong></div><div class="stat">आजची नोंदणी<strong id="todayCount">0</strong></div><div class="stat">रक्तदान पूर्ण<strong id="donatedCount">0</strong></div></div>
+<input id="searchInput" placeholder="नाव / मोबाईल / गाव शोधा">
+<select id="filterGroup"><option value="">सर्व रक्तगट</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select><br><br>
+<button id="exportBtn" class="green">CSV डाउनलोड</button>
+<div class="table-wrap"><table><thead><tr><th>नाव</th><th>मोबाईल</th><th>रक्तगट</th><th>वय</th><th>गाव</th><th>रक्तदान स्थिती</th><th>कृती</th></tr></thead><tbody id="donorTable"><tr><td colspan="7">माहिती लोड होत आहे...</td></tr></tbody></table></div>
+</div>
+<div class="card hidden" id="editSection"><h2>नोंदणी माहिती Edit / Update</h2>
+<form id="editForm"><input type="hidden" id="editId">
+<label>पूर्ण नाव</label><input id="editName" required>
+<label>मोबाईल नंबर</label><input id="editPhone" required pattern="[6-9][0-9]{9}" maxlength="10">
+<label>रक्तगट</label><select id="editBloodGroup" required><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+<label>वय</label><input id="editAge" type="number" min="18" max="65" required>
+<label>गाव</label><input id="editVillage" required><label>शेवटचे रक्तदान</label><input id="editLastDonation">
+<button type="submit">Update करा</button><button type="button" class="secondary" id="cancelEdit">रद्द करा</button></form></div>
+</section></main><footer>रक्तदान शिबिर – सोनगीर पोलिस स्टेशन, धुळे पोलिस</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getDatabase,ref,push,set,onValue,update,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyAXX-GJq__ynK3tWLuhJH8Ffh7I9uWtCYM",authDomain:"songeer-blood-donation.firebaseapp.com",databaseURL:"https://songeer-blood-donation-default-rtdb.firebaseio.com",projectId:"songeer-blood-donation",storageBucket:"songeer-blood-donation.firebasestorage.app",messagingSenderId:"188885083439",appId:"1:188885083439:web:9a8d721c5dc14c4dd96dda",measurementId:"G-MR13V6DYCV"};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+const $=id=>document.getElementById(id);let donors={},isAdmin=false,stopDonorListener=null;
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function showMessage(id,t,color="red"){$(id).textContent=t;$(id).style.color=color;}
+$("showAdmin").onclick=()=>{$("loginSection").classList.remove("hidden");$("registrationSection").classList.add("hidden");};
+$("cancelLogin").onclick=()=>{$("loginSection").classList.add("hidden");$("registrationSection").classList.remove("hidden");};
+$("donorForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("submitBtn");btn.disabled=true;showMessage("message","नोंदणी सेव्ह होत आहे...","#555");
+const donor={name:$("name").value.trim(),phone:$("phone").value.trim(),bloodGroup:$("bloodGroup").value,age:Number($("age").value),village:$("village").value.trim(),lastDonation:$("lastDonation").value.trim(),donated:false,createdAt:serverTimestamp()};
+try{const newRef=push(ref(db,"donors"));await set(newRef,donor);$("donorForm").reset();showMessage("message","नोंदणी यशस्वी झाली! धन्यवाद.","green");}
+catch(error){console.error(error);showMessage("message","नोंदणी झाली नाही: "+error.message);}finally{btn.disabled=false;}});
+$("loginForm").addEventListener("submit",async e=>{e.preventDefault();if($("username").value.trim()!=="admin"){showMessage("loginMessage","Username चुकीचे आहे.");return;}
+try{await signInWithEmailAndPassword(auth,"infopatilrahul@gmail.com",$("password").value);}catch(error){console.error(error);showMessage("loginMessage","Login अयशस्वी: "+error.message);}});
+onAuthStateChanged(auth,async user=>{if(user){try{const token=await user.getIdToken();const response=await fetch("https://songeer-blood-donation-default-rtdb.firebaseio.com/admins/"+user.uid+".json?auth="+encodeURIComponent(token));if(!response.ok)throw new Error("Admin UID तपासता आला नाही");const flag=await response.json();if(flag!==true){await signOut(auth);showMessage("loginMessage","या UID ला Admin परवानगी नाही.");return;}
+isAdmin=true;$("loginSection").classList.add("hidden");$("registrationSection").classList.add("hidden");$("adminSection").classList.remove("hidden");startDonorListener();
+}catch(error){console.error(error);showMessage("loginMessage","Admin तपासणी अयशस्वी: "+error.message);await signOut(auth);}}
+else{isAdmin=false;if(stopDonorListener){stopDonorListener();stopDonorListener=null;}$("adminSection").classList.add("hidden");$("loginSection").classList.add("hidden");$("registrationSection").classList.remove("hidden");}});
+function startDonorListener(){if(stopDonorListener)stopDonorListener();stopDonorListener=onValue(ref(db,"donors"),snapshot=>{donors=snapshot.val()||{};renderDashboard();},error=>alert("माहिती लोड झाली नाही: "+error.message));}
+function renderDashboard(){const list=Object.entries(donors),today=new Date().toDateString(),groups=new Set(list.map(([id,d])=>d.bloodGroup).filter(Boolean)),todayList=list.filter(([id,d])=>d.createdAt&&new Date(d.createdAt).toDateString()===today);
+$("totalCount").textContent=list.length;$("groupCount").textContent=groups.size;$("todayCount").textContent=todayList.length;$("donatedCount").textContent=list.filter(([id,d])=>d.donated===true).length;
+const search=$("searchInput").value.toLowerCase().trim(),group=$("filterGroup").value;
+const filtered=list.filter(([id,d])=>[d.name,d.phone,d.village].join(" ").toLowerCase().includes(search)&&(!group||d.bloodGroup===group));
+$("donorTable").innerHTML=filtered.map(([id,d])=>`<tr><td>${safe(d.name)}</td><td>${safe(d.phone)}</td><td>${safe(d.bloodGroup)}</td><td>${safe(d.age)}</td><td>${safe(d.village)}</td><td>${d.donated?"<span style='color:green'>पूर्ण</span>":"अपूर्ण"}</td><td><div class="actions"><button data-edit="${safe(id)}">Edit</button><button class="${d.donated?"secondary":"green"}" data-status="${safe(id)}">${d.donated?"पूर्ण रद्द":"रक्तदान पूर्ण"}</button></div></td></tr>`).join("")||"<tr><td colspan='7'>नोंदणी उपलब्ध नाही.</td></tr>";}
+$("searchInput").addEventListener("input",renderDashboard);$("filterGroup").addEventListener("change",renderDashboard);
+$("donorTable").addEventListener("click",async e=>{const editId=e.target.dataset.edit,statusId=e.target.dataset.status;
+if(editId){const d=donors[editId];if(!d)return;$("editId").value=editId;$("editName").value=d.name||"";$("editPhone").value=d.phone||"";$("editBloodGroup").value=d.bloodGroup||"O+";$("editAge").value=d.age||"";$("editVillage").value=d.village||"";$("editLastDonation").value=d.lastDonation||"";$("editSection").classList.remove("hidden");$("editSection").scrollIntoView({behavior:"smooth"});}
+if(statusId){if(!isAdmin)return;const d=donors[statusId];if(!d)return;try{await update(ref(db,"donors/"+statusId),{donated:!d.donated});}catch(error){console.error(error);alert("रक्तदान स्थिती बदलता आली नाही. Firebase Error: "+error.code+" - "+error.message);}}});
+$("editForm").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin)return;const id=$("editId").value,changes={name:$("editName").value.trim(),phone:$("editPhone").value.trim(),bloodGroup:$("editBloodGroup").value,age:Number($("editAge").value),village:$("editVillage").value.trim(),lastDonation:$("editLastDonation").value.trim()};
+try{await update(ref(db,"donors/"+id),changes);alert("माहिती यशस्वीपणे Update झाली.");$("editSection").classList.add("hidden");}catch(error){console.error(error);alert("Update करता आले नाही. Firebase Error: "+error.code+" - "+error.message+". Admin UID आणि Database Rules तपासा.");}});
+$("cancelEdit").onclick=()=>$("editSection").classList.add("hidden");$("logoutBtn").onclick=async()=>{await signOut(auth);};
+$("exportBtn").onclick=()=>{if(!isAdmin)return;const rows=[["नाव","मोबाईल","रक्तगट","वय","गाव","रक्तदान स्थिती"]];Object.values(donors).forEach(d=>rows.push([d.name,d.phone,d.bloodGroup,d.age,d.village,d.donated?"पूर्ण":"अपूर्ण"]));
+const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="songeer_blood_donors.csv";a.click();URL.revokeObjectURL(url);};
+</script></body></html>
